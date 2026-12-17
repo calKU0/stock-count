@@ -1,0 +1,123 @@
+@page "/Reading/{id:int}"
+@model ReadingModel
+@{
+    ViewData["Title"] = Model.Reading.Name;
+    ViewData["BodyClass"] = "reading-page";
+    var back = Url.Content("~/") + "?warehouse=" + Uri.EscapeDataString(Model.Warehouse!);
+}
+<header class="header">
+    <a class="header-back" href="@back" aria-label="Wróć do listy odczytów" title="Wróć (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" /></svg>
+    </a>
+    <div class="header-title">
+        <strong>@Model.Reading.Name</strong>
+        <span>@Model.Reading.Sheet · @Model.Warehouse</span>
+    </div>
+    <div class="header-progress" aria-hidden="true"></div>
+</header>
+
+<main class="content content-reading" id="reading" data-reading="@Model.Reading.Id" data-warehouse="@Model.Warehouse" data-back="@back">
+
+    @* The scanner is captured in the background (Inv.scanner); the code field is shown only on request *@
+    <section class="card card-scan" id="step-scan" aria-live="polite">
+        <div class="scan" id="scan">
+            <span class="scan-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8" /></svg>
+            </span>
+            <span class="scan-text">
+                <strong>Zeskanuj kod EAN</strong>
+                <span id="scan-status">Skaner jest gotowy</span>
+            </span>
+        </div>
+        <button class="btn btn-secondary btn-block btn-quiet" type="button" id="toggle-manual"
+                aria-expanded="false" aria-controls="form-ean">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10" /></svg>
+            <span id="toggle-manual-text">Wpisz kod ręcznie</span>
+        </button>
+        <form class="field-with-btn" id="form-ean" autocomplete="off" hidden>
+            <label class="sr-only" for="ean">Kod EAN</label>
+            <input class="field field-lg" id="ean" type="text" inputmode="text" enterkeyhint="search"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Kod EAN" />
+            <button class="btn btn-primary btn-square" type="submit" aria-label="Szukaj towaru">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+            </button>
+        </form>
+    </section>
+
+    <section class="card card-product" id="step-qty" hidden>
+        <div class="product">
+            <span class="product-code" id="product-code"></span>
+            <span class="product-name" id="product-name"></span>
+        </div>
+        <p class="note" id="product-package" role="alert" hidden></p>
+        <form id="form-qty" autocomplete="off" novalidate>
+            <label class="field-label" for="qty">Policzona ilość</label>
+            <div class="field-unit">
+                <input class="field field-lg field-qty" id="qty" type="text" inputmode="decimal" enterkeyhint="done" placeholder="0" />
+                <span id="product-unit"></span>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" type="button" id="cancel">Anuluj</button>
+                <button class="btn btn-primary" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                    Zapisz
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="recent" aria-labelledby="recent-title">
+        <div class="section-title">
+            <h2 id="recent-title">Ostatnio zapisane</h2>
+        </div>
+        <ul class="item-list" id="recent-list"></ul>
+        <p class="empty-small" id="recent-empty" hidden>Nic jeszcze nie zapisano w tym odczycie.</p>
+    </section>
+</main>
+
+<nav class="bottom-bar" aria-label="Akcje odczytu">
+    <button class="btn btn-secondary" type="button" id="open-products">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
+        Wybierz towar
+    </button>
+    <button class="btn btn-secondary" type="button" id="open-preview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
+        Podgląd <span class="badge" id="item-count">0</span>
+    </button>
+</nav>
+
+<div class="panel" id="panel-products" role="dialog" aria-modal="true" aria-labelledby="panel-products-title" hidden>
+    <header class="header">
+        <button class="header-back" type="button" data-close-panel aria-label="Zamknij" title="Zamknij (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" /></svg>
+        </button>
+        <div class="header-title"><strong id="panel-products-title">Wybierz towar</strong><span>Towary z arkusza</span></div>
+    </header>
+    <div class="panel-search">
+        <input class="field" id="product-filter" type="search" placeholder="Szukaj po kodzie lub nazwie"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" />
+    </div>
+    <ul class="panel-list product-list" id="product-list" data-arrow-nav></ul>
+</div>
+
+<div class="panel" id="panel-preview" role="dialog" aria-modal="true" aria-labelledby="panel-preview-title" hidden>
+    <header class="header">
+        <button class="header-back" type="button" data-close-panel aria-label="Zamknij" title="Zamknij (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" /></svg>
+        </button>
+        <div class="header-title"><strong id="panel-preview-title">Podgląd odczytu</strong><span id="preview-summary"></span></div>
+    </header>
+    <div class="panel-search">
+        <input class="field" id="preview-filter" type="search" placeholder="Szukaj po kodzie lub nazwie"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" />
+        <label class="toggle">
+            <input type="checkbox" id="only-counted" />
+            <span>Tylko z ilością większą od zera</span>
+        </label>
+    </div>
+    <ul class="panel-list item-list item-list-full" id="preview-list" data-arrow-nav></ul>
+</div>
+
+@section Scripts {
+    <script src="~/js/reading.js" asp-append-version="true"></script>
+}

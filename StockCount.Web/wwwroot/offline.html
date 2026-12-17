@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Brak połączenia · Inwentaryzacja</title>
+    <meta name="theme-color" content="#FFFFFF" />
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+               font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #262626;
+               background: linear-gradient(160deg, #F4F4F3 0%, #F4F4F3 55%, #FFF6D6 100%); box-sizing: border-box; }
+        .card { width: 100%; max-width: 400px; padding: 28px 22px 24px; background: #fff; border-top: 6px solid #F9C211;
+                 border-radius: 12px; box-shadow: 0 8px 30px rgba(46,46,46,.1); text-align: center; box-sizing: border-box; }
+        img { height: 64px; width: auto; max-width: 80%; }
+        h1 { font-size: 21px; margin: 16px 0 8px; }
+        p { color: #5E5E5E; margin: 0 0 22px; font-size: 17px; }
+        button { width: 100%; min-height: 56px; border: 0; border-radius: 12px; background: #F9C211; color: #2E2E2E;
+                 font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img src="img/logo.png" alt="Inwentaryzacja" id="logo" />
+        <h1>Brak połączenia</h1>
+        <p>Terminal nie ma połączenia z serwerem. Sprawdź Wi-Fi i spróbuj ponownie.</p>
+        <button type="button" onclick="location.reload()">Spróbuj ponownie</button>
+    </div>
+    <script>
+        // Served by the service worker at any URL, so resolve the logo against the sw.js location
+        (function () {
+            var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+            if (sw) document.getElementById('logo').src = new URL('img/logo.png', sw.scriptURL).href;
+        })();
+        window.addEventListener('online', function () { location.reload(); });
+    </script>
+</body>
+</html>

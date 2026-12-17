@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Comarch XL API (cdn_api.dll, ClaRUN.dll) is 32-bit -->
+    <PlatformTarget>x86</PlatformTarget>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <RootNamespace>StockCount.Web</RootNamespace>
+    <AssemblyName>StockCount.Web</AssemblyName>
+    <UserSecretsId>inventory-web</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.1" />
+    <!-- security fix for a transitive dependency of Microsoft.Data.SqlClient -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="cdn_api20251.net">
+      <HintPath>Lib\cdn_api20251.net.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.Local.json" CopyToPublishDirectory="Never" />
+    <!-- Company-specific settings and branding; kept out of the public repository -->
+    <Content Remove="Company\**" />
+    <Content Include="Company\**" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

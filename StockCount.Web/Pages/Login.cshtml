@@ -1,0 +1,62 @@
+@page "/Login"
+@inject Microsoft.Extensions.Options.IOptions<BrandingOptions> Branding
+@model LoginModel
+@{
+    ViewData["Title"] = "Logowanie";
+    ViewData["BodyClass"] = "login-page";
+}
+<main class="login">
+    <div class="login-card">
+        <img class="login-logo" src="~/img/logo.png" asp-append-version="true" alt="@Branding.Value.LogoAlt" />
+        <h1>@Branding.Value.AppName</h1>
+
+        <form method="post" autocomplete="off" novalidate id="login-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <label class="field-label" for="Operator">Operator</label>
+            <input class="field field-lg" id="Operator" name="Operator" value="@Model.Operator"
+                   autofocus="@(string.IsNullOrEmpty(Model.Operator))" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   enterkeyhint="next" placeholder="Akronim" aria-describedby="operator-hint" />
+            <p class="field-hint" id="operator-hint">Zeskanuj identyfikator albo wpisz akronim i hasło z XL</p>
+
+            <label class="field-label" for="Password">Hasło</label>
+            <input class="field field-lg" id="Password" name="Password" type="password" enterkeyhint="go"
+                   autofocus="@(!string.IsNullOrEmpty(Model.Operator))"
+                   autocomplete="off" placeholder="••••" />
+
+            @if (Model.ErrorMessage is not null)
+            {
+                <p class="alert alert-error" role="alert">@Model.ErrorMessage</p>
+            }
+
+            <button class="btn btn-primary btn-block" type="submit" id="login-submit">Zaloguj</button>
+            <p class="field-hint login-wait" id="login-wait" hidden>Sprawdzanie hasła w Comarch XL… to może potrwać kilkanaście sekund.</p>
+        </form>
+    </div>
+    @if (!string.IsNullOrEmpty(Branding.Value.LegalName))
+    {
+        <p class="login-footer">@Branding.Value.LegalName</p>
+    }
+</main>
+
+@section Scripts {
+    <script>
+        // Enter in the operator field: a scanned "ACRONYM PASSWORD" submits, a bare acronym moves to the password
+        (function () {
+            var operator = document.getElementById('Operator'), password = document.getElementById('Password');
+            var form = document.getElementById('login-form'), submit = document.getElementById('login-submit');
+            form.addEventListener('submit', function (e) {
+                if (submit.disabled) { e.preventDefault(); return; }
+                submit.disabled = true;
+                submit.textContent = 'Logowanie…';
+                document.getElementById('login-wait').hidden = false;
+                document.body.classList.add('busy');
+            });
+            // back button restores the page from the bfcache
+            window.addEventListener('pageshow', function () { submit.disabled = false; submit.textContent = 'Zaloguj'; });
+            operator.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter') return;
+                if (operator.value.trim().indexOf(' ') < 0) { e.preventDefault(); password.focus(); }
+            });
+        })();
+    </script>
+}

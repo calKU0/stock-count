@@ -1,0 +1,15 @@
+@page
+@inject Microsoft.Extensions.Options.IOptions<BrandingOptions> Branding
+@model ErrorModel
+@{
+    ViewData["Title"] = "Błąd";
+    ViewData["BodyClass"] = "login-page";
+}
+<main class="login">
+    <div class="login-card">
+        <img class="login-logo" src="~/img/logo.png" asp-append-version="true" alt="@Branding.Value.LogoAlt" />
+        <h1>Coś poszło nie tak</h1>
+        <p class="field-hint">Wystąpił nieoczekiwany błąd. Spróbuj ponownie.</p>
+        <a class="btn btn-primary btn-block" href="~/">Wróć do odczytów</a>
+    </div>
+</main>

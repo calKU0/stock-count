@@ -1,0 +1,26 @@
+@inject Microsoft.Extensions.Options.IOptions<BrandingOptions> Branding
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <base href="~/" />
+    <title>@(ViewData["Title"] is string t ? t + " · " : "")@Branding.Value.Title</title>
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="@Branding.Value.AppName" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="~/img/favicon.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/img/app/apple-touch-icon.png" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@ViewData["BodyClass"]">
+    @RenderBody()
+    <div id="toast" class="toast" role="status" aria-live="assertive" hidden></div>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
