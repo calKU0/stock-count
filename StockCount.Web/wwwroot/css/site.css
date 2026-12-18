@@ -317,19 +317,6 @@ body.busy .header-progress { opacity: 1; }
 .login form .field-hint { margin-bottom: 16px; }
 .login #Password { margin-bottom: 20px; }
 .login .alert { margin-top: -4px; }
-.login-wait { text-align: center; margin-top: 12px; }
-.login-wait::before {
-    content: "";
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    margin-right: 8px;
-    vertical-align: -2px;
-    border: 2.5px solid var(--border-strong);
-    border-top-color: var(--yellow-dark);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-}
 @keyframes spin { to { transform: rotate(360deg); } }
 .login-footer { margin: 18px 0 0; font-size: 14px; color: var(--text-muted); }
 

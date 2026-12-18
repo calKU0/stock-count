@@ -23,12 +23,13 @@ public sealed class InventoryRepository(IConfiguration configuration, IOptions<I
         IOT_Id as Id, IOT_InOLp as [LineNo], IOT_TwrNumer as ProductId, Twr_Kod as Code, Twr_Nazwa as Name,
         Twr_Jm as Unit, IOT_Ilosc as Quantity";
 
-    public async Task<string?> FindOperatorAsync(string acronym)
+    /// <summary>The operator's acronym and password from dbo.KontrolaPakowaniaOperatorzy, or null if there is no such operator.</summary>
+    public async Task<OperatorCredentials?> FindOperatorAsync(string acronym)
     {
         await using var c = Connect();
-        return await c.QueryFirstOrDefaultAsync<string>(
-            "select top 1 Ope_Ident from CDN.OpeKarty where Ope_Ident = @acronym and Ope_Zablokowane != 1",
-            new { acronym = Ansi(acronym) });
+        return await c.QueryFirstOrDefaultAsync<OperatorCredentials>(
+            "select top 1 Operator as Acronym, Haslo as Password from dbo.KontrolaPakowaniaOperatorzy where Operator = @acronym",
+            new { acronym });
     }
 
     /// <summary>Inventory warehouses that have open readings available to the operator.</summary>

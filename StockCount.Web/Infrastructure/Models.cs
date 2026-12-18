@@ -10,4 +10,6 @@ public sealed record ReadingItem(int Id, int LineNo, int ProductId, string Code,
 
 public sealed record SheetProduct(int ProductId, string Code, string Name, string Ean);
 
+public sealed record OperatorCredentials(string Acronym, string? Password);
+
 public sealed class XlException(string message) : Exception(message);

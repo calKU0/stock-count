@@ -4,9 +4,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 
-if (args is [XlPasswordVerifier.ChildProcessArgument])
-    return XlPasswordVerifier.RunChildProcess();
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration
@@ -24,7 +21,6 @@ builder.Services.Configure<InventoryOptions>(builder.Configuration.GetSection("I
 builder.Services.Configure<BrandingOptions>(builder.Configuration.GetSection("Branding"));
 builder.Services.AddSingleton<InventoryRepository>();
 builder.Services.AddSingleton<XlService>();
-builder.Services.AddSingleton<XlPasswordVerifier>();
 builder.Services.AddHostedService<XlLoginHostedService>();
 
 builder.Services

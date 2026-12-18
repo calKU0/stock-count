@@ -21,7 +21,7 @@ Shown with sample data.
 - **Background barcode scanning.** There is no scan field. The page listens for keystrokes from a keyboard-wedge scanner and tells a scan apart from human typing by timing. A code is caught no matter which element has focus, and anything the scanner typed into a field is removed again.
 - **Blind counting.** Operators never see the expected stock. The server compares the counted quantity with stock and asks for confirmation only when the number looks wrong. Neither the stock level nor the threshold is sent to the browser.
 - **Fast, keyboard-only flow.** Scan, type the quantity, press Enter. Esc and the arrow keys work everywhere, so terminals with hardware keypads need no touch at all.
-- **Badge login.** Operators log in by scanning a badge or by typing their ERP credentials. Credentials are verified against the ERP itself.
+- **Badge login.** Operators log in by scanning a badge or by typing their acronym and password. Credentials are checked against the operator table `dbo.KontrolaPakowaniaOperatorzy` in the ERP database; the app does not log in to the ERP for each operator.
 - **Packaging awareness.** When a package barcode is scanned, the app shows the unit conversion so the quantity is entered in the right unit.
 - **Item preview** with search, filters and delete, plus a per-device "recently saved" list.
 - **Responsive layout** tuned for small, low-resolution terminal screens, including landscape mode, with large touch targets.

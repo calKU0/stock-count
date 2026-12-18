@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using StockCount.Web.Infrastructure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -8,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace StockCount.Web.Pages;
 
-public class LoginModel(InventoryRepository repo, XlPasswordVerifier passwordVerifier, IOptions<InventoryOptions> options,
+public class LoginModel(InventoryRepository repo, IOptions<InventoryOptions> options,
     ILogger<LoginModel> logger) : PageModel
 {
     [BindProperty]
@@ -42,7 +44,7 @@ public class LoginModel(InventoryRepository repo, XlPasswordVerifier passwordVer
             return await SignInAsync(acronym, administrator: true);
         }
 
-        string? found;
+        OperatorCredentials? found;
         try
         {
             found = await repo.FindOperatorAsync(acronym);
@@ -50,29 +52,27 @@ public class LoginModel(InventoryRepository repo, XlPasswordVerifier passwordVer
         catch (Exception ex)
         {
             logger.LogError(ex, "Database error while logging in operator {Acronym}", acronym);
-            return Fail("Brak połączenia z bazą Comarch XL. Spróbuj ponownie.", acronym);
+            return Fail("Brak połączenia z bazą danych. Spróbuj ponownie.", acronym);
         }
 
         if (found is null)
-            return Fail("Nie znaleziono operatora albo konto jest zablokowane.", acronym);
+            return Fail("Nie znaleziono operatora.", acronym);
         if (string.IsNullOrEmpty(password))
             return Fail("Podaj hasło.", acronym);
-
-        found = found.Trim();
-        var result = await passwordVerifier.VerifyAsync(found, password, HttpContext.RequestAborted);
-        if (result != PasswordCheckResult.Valid)
+        if (string.IsNullOrEmpty(found.Password) || !PasswordEquals(found.Password, password))
         {
-            return Fail(result switch
-            {
-                PasswordCheckResult.WrongPassword => "Błędne hasło.",
-                PasswordCheckResult.UnknownOperator => "Operator nie ma dostępu do tej bazy XL.",
-                _ => "Nie udało się sprawdzić hasła w Comarch XL. Spróbuj ponownie."
-            }, acronym);
+            logger.LogWarning("Failed login of operator {Acronym} from {Ip}", acronym, HttpContext.Connection.RemoteIpAddress);
+            return Fail("Błędne hasło.", acronym);
         }
 
-        logger.LogInformation("Operator {Acronym} logged in", found);
-        return await SignInAsync(found, options.Value.IsAdministrator(found));
+        var name = found.Acronym.Trim();
+        logger.LogInformation("Operator {Acronym} logged in", name);
+        return await SignInAsync(name, options.Value.IsAdministrator(name));
     }
+
+    // Case-sensitive, unlike the database collation, and in constant time
+    private static bool PasswordEquals(string expected, string actual) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(actual));
 
     // Echo only the acronym, never the password part of a scanned badge
     private PageResult Fail(string message, string? acronym)
